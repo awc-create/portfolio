@@ -1,329 +1,206 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import Lottie, { LottieRefCurrentProps } from "lottie-react";
+import React, { useEffect, useRef, useState } from "react";
+import Lottie, { type LottieRefCurrentProps } from "lottie-react";
 import walkingMail from "@/components/lottie/walking-mail.json";
-import CustomDropdown from "@/components/dropdown/CustomDropdown";
+import { socials } from "@/data/profile";
 import styles from "./BookNow.module.scss";
-import {
-  FaEnvelope,
-  FaPhoneAlt,
-  FaLinkedin,
-  FaGithub,
-  FaInstagram,
-} from "react-icons/fa";
-import { FaTiktok } from "react-icons/fa6"; // TikTok icon (fa6 set)
 
-const featuresList = [
-  "Online Store",
-  "Booking System",
-  "SEO Optimization",
-  "Custom Design",
-  "User Login System",
-  "Payment Gateway",
-  "Analytics & Reports",
+const ENDPOINT = "https://wxa8o33hac.execute-api.eu-west-2.amazonaws.com/contact";
+
+const TOPICS = ["A new website or app", "Changes to an existing site", "Shop or integration work", "DevOps or contract work"];
+const PLATFORMS = ["Not sure yet", "Custom build (Next.js)", "Shopify", "WordPress", "Squarespace", "Wix"];
+const FEATURES = [
+  "Online shop",
+  "Bookings",
+  "Admin you can edit",
+  "User accounts",
+  "Payments",
+  "SEO",
+  "Analytics",
+  "Integrations",
 ];
+const BUDGETS = ["Under £1,500", "£1,500 – £3,000", "£3,000 – £5,000", "£5,000+", "Day rate (contract)"];
 
-const BookNow = () => {
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isWalking, setIsWalking] = useState(false);
-  const [isDesktop, setIsDesktop] = useState(true);
-  const [showSuccessPopup, setShowSuccessPopup] = useState(false);
+type State = "idle" | "sending" | "sent" | "error";
 
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [message, setMessage] = useState("");
-  const [websiteType, setWebsiteType] = useState("");
-  const [preferredPlatform, setPreferredPlatform] = useState("");
-  const [budget, setBudget] = useState("");
-  const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
-
+export default function BookNow() {
+  const [state, setState] = useState<State>("idle");
+  const [features, setFeatures] = useState<string[]>([]);
+  const [walking, setWalking] = useState(false);
   const walkRef = useRef<LottieRefCurrentProps>(null);
-  const miniWalkRef = useRef<LottieRefCurrentProps>(null);
 
   useEffect(() => {
-    const handleResize = () => setIsDesktop(window.innerWidth > 768);
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
+    walkRef.current?.setSpeed(4);
+  }, [walking]);
 
-  useEffect(() => {
-    if (walkRef.current) walkRef.current.setSpeed(5);
-  }, [isWalking]);
+  const toggle = (f: string) =>
+    setFeatures((cur) => (cur.includes(f) ? cur.filter((x) => x !== f) : [...cur, f]));
 
-  useEffect(() => {
-    if (miniWalkRef.current) miniWalkRef.current.setSpeed(1.2);
-  }, [isLoading]);
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const formEl = e.currentTarget;
+    const form = new FormData(formEl);
+    const topic = String(form.get("topic") || "");
+    const details = String(form.get("message") || "");
 
-    if (isDesktop) {
-      setIsWalking(true);
-      setTimeout(() => setIsWalking(false), 2000);
-    }
-
-    setIsLoading(true);
-
+    // Same payload shape the contact Lambda already accepts.
     const payload = {
-      name,
-      email,
-      phone,
-      websiteType,
-      preferredPlatform,
-      features: selectedFeatures,
-      budget,
-      message,
+      name: String(form.get("name") || ""),
+      email: String(form.get("email") || ""),
+      phone: String(form.get("phone") || ""),
+      websiteType: topic,
+      preferredPlatform: String(form.get("platform") || ""),
+      features,
+      budget: String(form.get("budget") || ""),
+      message: details,
     };
 
+    setState("sending");
+    const motionOk = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (motionOk) {
+      setWalking(true);
+      setTimeout(() => setWalking(false), 2200);
+    }
+
     try {
-      await fetch(
-        "https://wxa8o33hac.execute-api.eu-west-2.amazonaws.com/contact",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        },
-      );
-      setIsModalOpen(false);
-    } catch (err) {
-      console.error("Submit Error:", err);
-    } finally {
-      setIsLoading(false);
-      setShowSuccessPopup(true);
-      setTimeout(() => setShowSuccessPopup(false), 4000);
+      const res = await fetch(ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      setState("sent");
+      formEl.reset();
+      setFeatures([]);
+    } catch {
+      setState("error");
     }
   };
 
   return (
-    <>
-      {showSuccessPopup && (
-        <div className={styles.successPopup}>Your inquiry has been sent!</div>
-      )}
-
-      {isWalking && isDesktop && (
-        <div className={styles.walkingAcrossScreen}>
-          <div className={styles.dust} />
-          <Lottie
-            animationData={walkingMail}
-            loop
-            autoPlay
-            lottieRef={walkRef}
-            className={styles.walkingAnimationLarge}
-          />
+    <div className={styles.page}>
+      {walking && (
+        <div className={styles.walker} aria-hidden="true">
+          <Lottie animationData={walkingMail} loop autoPlay lottieRef={walkRef} className={styles.walkerAnim} />
         </div>
       )}
 
-      {!isModalOpen && (
-        <div className={styles.startProjectWrapper}>
-          <button
-            className={styles.startProjectButton}
-            onClick={() => setIsModalOpen(true)}
-          >
-            Start Your Project
+      <header className={styles.head}>
+        <h1 className={styles.title}>Start a project</h1>
+        <p className={styles.lead}>
+          Tell me what you&apos;re after and I&apos;ll reply within a working day, usually with a few questions and a
+          time for a call. Prefer email? Write to{" "}
+          <a href={`mailto:${socials.email}`}>{socials.email}</a>.
+        </p>
+      </header>
+
+      {state === "sent" ? (
+        <div className={styles.sent} role="status">
+          <h2>Enquiry sent</h2>
+          <p>Thanks. It&apos;s in my inbox and I&apos;ll reply within a working day.</p>
+          <button type="button" className="btn ghost" onClick={() => setState("idle")}>
+            Send another
           </button>
-
-          {/* Icons-only direct contact */}
-          <div className={styles.directContact}>
-            <p>Or reach out directly:</p>
-
-            <div className={styles.contactIconRow}>
-              <a
-                href="mailto:adaptiveworkflowconsultancy@gmail.com"
-                aria-label="Email"
-                className={`${styles.iconBtn} ${styles.email}`}
-                title="Email"
-              >
-                <FaEnvelope size={20} />
-              </a>
-              <a
-                href="tel:+447982623565"
-                aria-label="Call"
-                className={`${styles.iconBtn} ${styles.phone}`}
-                title="Call"
-              >
-                <FaPhoneAlt size={20} />
-              </a>
-            </div>
-
-            <div className={styles.socialRow}>
-              <a
-                href="https://www.linkedin.com/in/adnan-said-fullstack-eng"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn"
-                className={`${styles.iconBtn} ${styles.linkedin}`}
-                title="LinkedIn"
-              >
-                <FaLinkedin size={20} />
-              </a>
-
-              <a
-                href="https://github.com/awc-create"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="GitHub"
-                className={`${styles.iconBtn} ${styles.github}`}
-                title="GitHub"
-              >
-                <FaGithub size={20} />
-              </a>
-
-              <a
-                href="https://www.instagram.com/awc_adaptiveworks/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram"
-                className={`${styles.iconBtn} ${styles.instagram}`}
-                title="Instagram"
-              >
-                <FaInstagram size={20} />
-              </a>
-
-              {/* TikTok */}
-              <a
-                href="https://www.tiktok.com/@adaptiveworkflow"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="TikTok"
-                className={`${styles.iconBtn} ${styles.tiktok}`}
-                title="TikTok"
-              >
-                <FaTiktok size={18} />
-              </a>
-            </div>
-          </div>
         </div>
-      )}
+      ) : (
+        <form className={styles.form} onSubmit={onSubmit}>
+          <fieldset className={styles.group}>
+            <legend>About you</legend>
+            <div className={styles.row3}>
+              <label className={styles.field}>
+                <span>Name</span>
+                <input name="name" required autoComplete="name" />
+              </label>
+              <label className={styles.field}>
+                <span>Email</span>
+                <input name="email" type="email" required autoComplete="email" />
+              </label>
+              <label className={styles.field}>
+                <span>
+                  Phone <em>optional</em>
+                </span>
+                <input name="phone" type="tel" autoComplete="tel" />
+              </label>
+            </div>
+          </fieldset>
 
-      {isModalOpen && (
-        <div
-          className={styles.modalBackdrop}
-          onClick={() => setIsModalOpen(false)}
-        >
-          <div
-            className={styles.modalCard}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              className={styles.closeButton}
-              onClick={() => setIsModalOpen(false)}
-              aria-label="Close"
-              title="Close"
-            >
-              ✖
-            </button>
+          <fieldset className={styles.group}>
+            <legend>The project</legend>
+            <div className={styles.row3}>
+              <label className={styles.field}>
+                <span>What do you need?</span>
+                <select name="topic" required defaultValue="">
+                  <option value="" disabled>
+                    Choose one
+                  </option>
+                  {TOPICS.map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </select>
+              </label>
+              <label className={styles.field}>
+                <span>Platform</span>
+                <select name="platform" defaultValue="Not sure yet">
+                  {PLATFORMS.map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </select>
+              </label>
+              <label className={styles.field}>
+                <span>Budget</span>
+                <select name="budget" defaultValue="">
+                  <option value="">Prefer to discuss</option>
+                  {BUDGETS.map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
 
-            <h2>Let&apos;s Build Your Website</h2>
-            <p>Fill out this form to discuss your project.</p>
+            <div className={styles.features} role="group" aria-label="Features you might need">
+              <span className={styles.featuresLabel}>Features you might need</span>
+              <div className={styles.chips}>
+                {FEATURES.map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    className={styles.chip}
+                    aria-pressed={features.includes(f)}
+                    onClick={() => toggle(f)}
+                  >
+                    {f}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-            <form className={styles.bookNowForm} onSubmit={handleSubmit}>
-              <input
-                type="text"
-                placeholder="Name"
-                className={styles.inputField}
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-
-              <input
-                type="email"
-                placeholder="Email"
-                className={styles.inputField}
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-
-              <input
-                type="tel"
-                placeholder="Phone"
-                className={styles.inputField}
-                required
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-              />
-
-              <CustomDropdown
-                label="Select Website Type"
-                options={[
-                  "E-Commerce",
-                  "Portfolio",
-                  "Business Website",
-                  "Landing Page",
-                  "Blog",
-                  "Custom Web App",
-                ]}
-                selected={websiteType}
-                setSelected={setWebsiteType}
-              />
-
-              <CustomDropdown
-                label="Preferred Platform"
-                options={["Coded", "Shopify", "Wix", "WordPress", "Squarespace"]}
-                selected={preferredPlatform}
-                setSelected={setPreferredPlatform}
-              />
-
-              <CustomDropdown
-                label="Select Features"
-                options={featuresList}
-                isMulti
-                selected={selectedFeatures}
-                setSelected={setSelectedFeatures}
-              />
-
-              <CustomDropdown
-                label="Select a Budget"
-                options={[
-                  "£500 - £1,500",
-                  "£1,500 - £3,000",
-                  "£3,000 - £5,000",
-                  "£5,000+",
-                ]}
-                selected={budget}
-                setSelected={setBudget}
-              />
-
+            <label className={styles.field}>
+              <span>Tell me about it</span>
               <textarea
-                className={styles.inputField}
-                placeholder="Describe your project..."
-                rows={4}
+                name="message"
+                rows={6}
                 required
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
+                placeholder="What the business does, what the site should achieve, any deadlines or sites you like."
               />
+            </label>
+          </fieldset>
 
-              <button
-                type="submit"
-                className={styles.submitButton}
-                disabled={isLoading}
-              >
-                {isLoading ? (
-                  <div className={styles.walkingWrapper}>
-                    <Lottie
-                      animationData={walkingMail}
-                      loop
-                      autoPlay
-                      lottieRef={miniWalkRef}
-                      className={styles.walkingAnimation}
-                    />
-                    <span>Sending...</span>
-                  </div>
-                ) : (
-                  "Send Inquiry"
-                )}
-              </button>
-            </form>
+          {state === "error" && (
+            <p className={styles.error} role="alert">
+              The enquiry didn&apos;t send. Check your connection and try again, or email{" "}
+              <a href={`mailto:${socials.email}`}>{socials.email}</a> directly.
+            </p>
+          )}
+
+          <div className={styles.submitRow}>
+            <button type="submit" className="btn" disabled={state === "sending"}>
+              {state === "sending" ? "Sending enquiry…" : "Send enquiry"}
+            </button>
+            <p className={styles.privacy}>Your details are only used to reply to this enquiry.</p>
           </div>
-        </div>
+        </form>
       )}
-    </>
+    </div>
   );
-};
-
-export default BookNow;
+}

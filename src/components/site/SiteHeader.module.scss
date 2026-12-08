@@ -1,0 +1,108 @@
+.header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem 2rem;
+  padding: 1.1rem var(--gutter);
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.mark {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  line-height: 1.1;
+}
+
+.name {
+  font-size: 1.2rem;
+  font-weight: 750;
+  font-variation-settings: "wdth" 112;
+  letter-spacing: -0.01em;
+}
+
+.practice {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  margin-top: 0.2rem;
+}
+
+.nav ul {
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem 1.75rem;
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.link {
+  position: relative;
+  display: inline-block;
+  padding: 0.35rem 0;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  text-decoration: none;
+  color: var(--ink-soft);
+
+  &:hover {
+    color: var(--ink);
+  }
+
+  /* the active page gets a dimension-line underline with end ticks */
+  &[aria-current="page"] {
+    color: var(--line);
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 7px;
+      border-left: 1.5px solid currentColor;
+      border-right: 1.5px solid currentColor;
+      background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
+    }
+  }
+}
+
+.theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 38px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--grid-strong);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--line);
+    color: var(--line);
+  }
+}
+
+@media (max-width: 760px) {
+  .header {
+    grid-template-columns: 1fr auto;
+  }
+
+  .nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+
+    ul {
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+  }
+
+  .theme span {
+    display: none;
+  }
+}

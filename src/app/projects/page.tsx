@@ -1,128 +1,69 @@
 "use client";
 
-import React from "react";
-import Slider from "@/components/slider/Slider";
+import { useMemo, useState } from "react";
+import ProjectCard from "@/components/work/ProjectCard";
+import CaseStudy from "@/components/work/CaseStudy";
+import { kinds, projects, type ProjectKind } from "@/data/projects";
+import { useStatus } from "@/hooks/use-status";
 import styles from "./Projects.module.scss";
-import type { ProjectSlide } from "./types"; // ✅ single source
 
-const slides: ProjectSlide[] = [
-  {
-    title: "Prince Foods (UK)",
-    image: "/images/prince-food-site.png",
-    siteLink: "https://www.prince-foods.com",
-    techStack: ["Wix", "SEO"],
-    tags: ["Wix", "SEO"],
-    description:
-      "Online grocery brand serving South Asian products across the UK & Ireland, built for SEO-led discovery and growth.",
-    review:
-      "Adaptive Workflow Consultancy significantly boosted our visibility and traffic.",
-    badges: ["SEO-focused"],
-    complexity: "Low",
-    platform: "Wix",
-    industry: "E-commerce / Food",
-  },
+type Filter = "All" | ProjectKind;
 
-  {
-    title: "The Dream Teacher",
-    image: "/images/the-dream-teacher-site.png",
-    siteLink: "https://www.thedreamteacher.co.uk",
-    techStack: ["Squarespace"],
-    tags: ["Squarespace"],
-    description:
-      "A calm, trust-led site for a UK sleep consultant—built to explain services clearly and drive enquiries.",
-    review:
-      "Attention to detail and design transformed my website.",
-    badges: ["Client-managed"],
-    complexity: "Low",
-    platform: "Squarespace",
-    industry: "Health / Coaching",
-  },
+export default function Projects() {
+  const { bySlug, data } = useStatus();
+  const [filter, setFilter] = useState<Filter>("All");
+  const [open, setOpen] = useState<string | null>(null);
 
-  {
-    title: "Dr Code Ezenna",
-    image: "/images/websites/drcode.png",
-    siteLink: "https://drcodezenna.com/",
-    techStack: ["Next.js", "Prisma", "NextAuth", "Resend", "UploadThing"],
-    tags: ["Next.js", "Admin", "Blog"],
-    description:
-      "A portfolio and blogging platform for a PhD lecturer—built for blog writing, academic content, and an upcoming book release. The visual style reflects her roots in reporting and long-form storytelling.",
-    badges: ["Admin-managed", "Database-backed", "Resend emails"],
-    complexity: "High",
-    platform: "Next.js",
-    industry: "Education / Academia",
-  },
-
-  {
-    title: "Travel With SHEGO",
-    image: "/images/websites/shegotravels.png",
-    siteLink: "https://travelwithshego.com/",
-    techStack: ["Next.js", "Prisma", "Stripe", "Resend", "Framer Motion"],
-    tags: ["Next.js", "Stripe", "Charity"],
-    description:
-      "Travel storytelling meets charity, raising funds via Stripe to support and rebuild the community of Baraawe.",
-    badges: ["Stripe-enabled", "Admin-managed", "Resend emails"],
-    complexity: "High",
-    platform: "Next.js",
-    industry: "Charity / Media",
-    objectFit: "cover",
-    objectPosition: "center",
-  },
-
-  {
-    title: "Nocturna",
-    image: "/images/websites/nocturna.png",
-    siteLink: "https://nocturnaagency.com/",
-    techStack: ["Next.js", "Framer Motion", "Google Email", "UploadThing"],
-    tags: ["Next.js", "Music", "Brand"],
-    description:
-      "DJ and music consulting brand site for hospitality venues—focused on promotion, enquiries, and bookings.",
-    badges: ["Google email", "No database"],
-    complexity: "Medium",
-    platform: "Next.js",
-    industry: "Entertainment / Hospitality",
-  },
-
-  {
-    title: "MADA FM LTD",
-    image: "/images/websites/madafmltd.png",
-    siteLink: "https://madafmltd.co.uk",
-    techStack: ["Next.js", "Framer Motion", "Contact forms"],
-    tags: ["Next.js", "Services", "UK"],
-    description:
-      "24/7 UK contractor website for electrical, cooling, and security services—optimised for rapid contact and London callouts.",
-    badges: ["No database", "No admin panel"],
-    complexity: "Medium",
-    platform: "Next.js",
-    industry: "Construction / Services",
-  },
-];
-
-// ✅ Sort: Complexity → Platform → Industry
-const complexityRank: Record<NonNullable<ProjectSlide["complexity"]>, number> = {
-  Low: 1,
-  Medium: 2,
-  High: 3,
-};
-
-const sortedSlides = [...slides].sort((a, b) => {
-  const aC = a.complexity ?? "Low";
-  const bC = b.complexity ?? "Low";
-
-  return (
-    complexityRank[bC] - complexityRank[aC] ||
-    (a.platform ?? "").localeCompare(b.platform ?? "") ||
-    (a.industry ?? "").localeCompare(b.industry ?? "")
+  const list = useMemo(
+    () => (filter === "All" ? projects : projects.filter((p) => p.kind === filter)),
+    [filter],
   );
-});
 
-const Projects = () => {
+  const live = data?.sites.filter((s) => s.status !== "down").length;
+
   return (
-    <div className={styles.sliderWrapper}>
-      <div className={styles.sliderContainer}>
-        <Slider slides={sortedSlides} />
+    <div className={styles.page}>
+      <header className={styles.head}>
+        <h1 className={styles.title}>Work</h1>
+        <p className={styles.lead}>
+          Sites, shops and systems for {projects.length - 2} clients, plus the platform they run on and a product of
+          my own. Open any project for the brief, what I built and the stack.
+          {live != null && (
+            <>
+              {" "}
+              <span className={styles.liveNote}>
+                <span className="dot up" aria-hidden="true" /> {live} live right now.
+              </span>
+            </>
+          )}
+        </p>
+      </header>
+
+      <div className={styles.filters} role="group" aria-label="Filter projects by type">
+        {(["All", ...kinds] as Filter[]).map((k) => {
+          const count = k === "All" ? projects.length : projects.filter((p) => p.kind === k).length;
+          return (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={filter === k}
+              className={styles.filter}
+              onClick={() => setFilter(k)}
+            >
+              {k}
+              <span className={styles.count}>{count}</span>
+            </button>
+          );
+        })}
       </div>
+
+      <div className={styles.grid}>
+        {list.map((p) => (
+          <ProjectCard key={p.slug} project={p} status={bySlug.get(p.slug)} onOpen={setOpen} />
+        ))}
+      </div>
+
+      <CaseStudy list={list} slug={open} statusOf={(s) => bySlug.get(s)} onChange={setOpen} />
     </div>
   );
-};
-
-export default Projects;
+}

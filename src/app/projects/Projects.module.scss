@@ -1,256 +1,99 @@
-/* =========================================================
-   MODAL OVERLAY
-   ========================================================= */
-.overlay {
-  position: fixed;
-  inset: 0;
-
-  background: rgba(0, 0, 0, 0.85);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  z-index: 1000;
-
-  /* ✅ IMPORTANT: prevent 100vw+padding overflow */
-  padding: 20px;
-  box-sizing: border-box;
-
-  /* ✅ kill horizontal scrolling */
-  overflow-x: hidden;
-
-  /* ✅ allow vertical scroll only if needed */
-  overflow-y: hidden;
+.page {
+  padding-top: clamp(2.5rem, 6vw, 4.5rem);
 }
 
-.sliderWrapper {
-  margin-top: -90px; /* desktop lift */
+.head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1rem 3rem;
+  align-items: end;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--grid-strong);
 }
 
-/* =========================================================
-   MODAL CONTAINER
-   ========================================================= */
-.modal {
-  background: linear-gradient(to bottom right, #1f1f1f, #2b2b2b);
-  padding: 2rem 1.5rem 1.5rem;
-  border-radius: 20px;
-  max-width: 700px;
-  width: 100%;
-  box-shadow: 0 0 30px rgba(255, 255, 255, 0.1);
-  position: relative;
-  color: var(--foreground);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-top: 60px;
-  max-height: 90vh;
-  overflow-y: auto;
+.title {
+  margin: 0;
+  font-size: clamp(3rem, 9vw, 6.5rem);
+  line-height: 0.85;
+  font-weight: 820;
+  font-variation-settings: "wdth" 125;
+  letter-spacing: -0.045em;
 }
 
-/* =========================================================
-   CLOSE BUTTON
-   ========================================================= */
-.closeBtn {
-  position: absolute;
-  top: 20px;
-  right: 25px;
-  font-size: 1.5rem;
-  background: transparent;
-  color: #999;
-  border: none;
-  cursor: pointer;
-  z-index: 10;
-
-  &:hover {
-    color: white;
-  }
+.lead {
+  margin: 0;
+  max-width: 58ch;
+  color: var(--ink-soft);
 }
 
-/* =========================================================
-   IMAGE CARD
-   ========================================================= */
-.imageCard {
-  position: relative;
-  width: 100%;
-  height: 300px;
-  border-radius: 16px;
-  overflow: hidden;
-  margin-bottom: 1.5rem;
-  background: #000;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
-  transition: transform 0.3s ease;
-
-  &:hover .hoverOverlay {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.image {
-  object-fit: cover;
-  width: 100%;
-  height: 100%;
-  border-radius: 16px;
-}
-
-/* =========================================================
-   HOVER OVERLAY
-   ========================================================= */
-.hoverOverlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(3px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  font-weight: bold;
-  font-size: 1.2rem;
-  opacity: 0;
-  transition: all 0.3s ease;
-  transform: translateY(10px);
-}
-
-/* =========================================================
-   PROJECT DETAILS
-   ========================================================= */
-.details {
-  text-align: center;
-  padding: 0 1rem;
-}
-
-/* =========================================================
-   COMPLEXITY METER
-   ========================================================= */
-.complexityRow {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin: 6px 0 12px;
-}
-
-.complexityLabel {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.7);
-  font-weight: 600;
-}
-
-.meter {
+.liveNote {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.06);
+  gap: 0.45rem;
+  color: var(--ink);
+  white-space: nowrap;
 }
 
-.bar {
-  width: 20px;
-  height: 7px;
-  border-radius: 999px;
-  transition: opacity 0.18s ease;
-}
-
-.barOn {
-  background: rgba(255, 255, 255, 0.95);
-  opacity: 1;
-}
-
-.barOff {
-  background: rgba(255, 255, 255, 0.25);
-  opacity: 0.85;
-}
-
-.complexityValue {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.8);
-  font-weight: 600;
-}
-
-/* =========================================================
-   BADGES
-   ========================================================= */
-.badges {
+.filters {
   display: flex;
-  gap: 8px;
   flex-wrap: wrap;
-  justify-content: center;
-  list-style: none;
-  padding: 0;
-  margin: 0 0 14px;
+  gap: 0.5rem;
+  margin: 1.5rem 0 2rem;
+}
 
-  li {
-    font-size: 11px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: #e9f0f0;
-    letter-spacing: 0.1px;
-    white-space: nowrap;
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--grid-strong);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--ink);
+  }
+
+  &[aria-pressed="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+
+    .count {
+      color: inherit;
+      opacity: 0.7;
+    }
   }
 }
 
-/* =========================================================
-   TECH / DESCRIPTION / REVIEW
-   ========================================================= */
-.tech {
-  font-weight: 600;
-  font-size: 1rem;
-  margin-bottom: 0.8rem;
-  color: #ffffff;
+.count {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-soft);
 }
 
-.desc {
-  font-size: 1rem;
-  line-height: 1.6;
-  margin-bottom: 1rem;
-  color: #dddddd;
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
 }
 
-.review {
-  font-style: italic;
-  color: #aaaaaa;
-  font-size: 0.95rem;
-}
-
-@media (max-width: 768px) {
-  .sliderWrapper {
-    margin-top: -90px; /* adjust: -40px / -80px etc */
+@media (max-width: 960px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
   }
 }
 
-/* =========================================================
-   MOBILE RESPONSIVENESS
-   ========================================================= */
-@media (max-width: 600px) {
-  .modal {
-    padding: 1rem;
-    padding-top: 60px;
-    max-height: 95vh;
+@media (max-width: 640px) {
+  .head {
+    grid-template-columns: 1fr;
   }
 
-  .imageCard {
-    height: 220px;
-  }
-
-  .hoverOverlay {
-    font-size: 1rem;
-  }
-
-  .desc {
-    font-size: 0.95rem;
-  }
-
-  .review {
-    font-size: 0.9rem;
-  }
-
-  .complexityRow {
-    flex-wrap: wrap;
+  .grid {
+    grid-template-columns: 1fr;
   }
 }

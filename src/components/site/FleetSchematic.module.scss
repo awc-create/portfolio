@@ -1,0 +1,192 @@
+.figure {
+  margin: 0;
+}
+
+.drawing {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 0 2.25rem;
+  align-items: center;
+  padding: 1.5rem;
+  border: 1px solid var(--ink);
+  background: var(--paper-raised);
+  position: relative;
+}
+
+/* ---- pipeline: stations joined by flow arrows ---- */
+.pipeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.6rem;
+  position: relative;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 0.7rem;
+  padding: 0.7rem 0.85rem;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  opacity: 0;
+  animation: plot 0.45s ease-out forwards;
+
+  /* flow arrow down to the next station */
+  &:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 1.5px;
+    height: 1.6rem;
+    background: var(--line);
+    transform-origin: top;
+    animation: draw-y 0.3s ease-out both;
+    animation-delay: inherit;
+  }
+
+  &:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: calc(50% - 4.5px);
+    top: calc(100% + 1.6rem - 7px);
+    border: 5px solid transparent;
+    border-top: 7px solid var(--line);
+    border-bottom: 0;
+    z-index: 1;
+  }
+
+  /* the server feeds the bus to the sites on the right */
+  &:last-child {
+    border-color: var(--line);
+    box-shadow: 4px 4px 0 var(--line-soft);
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: 100%;
+      top: 50%;
+      width: 2.25rem;
+      height: 1.5px;
+      background: var(--line);
+    }
+  }
+}
+
+.stageNo {
+  grid-row: span 2;
+  align-self: start;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  width: 1.4rem;
+  height: 1.4rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: var(--ink-soft);
+}
+
+.stageName {
+  font-weight: 700;
+  font-variation-settings: "wdth" 108;
+}
+
+.stageDetail {
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+
+/* ---- sites hanging off a vertical bus ---- */
+.sites {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 1rem;
+  border-left: 1.5px solid var(--line);
+}
+
+.site {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.32rem 0;
+  opacity: 0;
+  animation: plot 0.3s ease-out forwards;
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: -1rem;
+    top: 50%;
+    width: 0.7rem;
+    height: 1.5px;
+    background: var(--line);
+  }
+}
+
+.domain {
+  font-size: 0.76rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ms {
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.caption {
+  margin-top: 0.7rem;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+@keyframes plot {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes draw-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media (max-width: 560px) {
+  .drawing {
+    grid-template-columns: 1fr;
+    gap: 1.6rem;
+    padding: 1rem;
+  }
+
+  .stage:last-child::after {
+    left: 50%;
+    top: 100%;
+    width: 1.5px;
+    height: 1.6rem;
+  }
+
+  .sites {
+    margin-left: 50%;
+    padding-left: 1rem;
+    margin-left: 0;
+    border-left: 1.5px solid var(--line);
+  }
+}

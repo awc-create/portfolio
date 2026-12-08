@@ -1,0 +1,151 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--ink);
+  background: var(--paper-raised);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+
+  &:hover,
+  &:focus-within {
+    transform: translate(-3px, -3px);
+    box-shadow: 6px 6px 0 var(--line);
+  }
+}
+
+/* whole card is one button for pointer users; the button carries the name */
+.hit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.cover {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-bottom: 1px solid var(--ink);
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.img {
+  object-fit: cover;
+  object-position: top center;
+}
+
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1.1rem 1.2rem;
+  /* section hatching, as on a cut-away drawing */
+  background:
+    repeating-linear-gradient(135deg, var(--grid-strong) 0 1px, transparent 1px 10px),
+    var(--paper);
+}
+
+.phTitle {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 760;
+  font-variation-settings: "wdth" 118;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  background: var(--paper);
+  align-self: flex-start;
+  padding: 0.2rem 0.4rem 0.3rem;
+}
+
+.phNote {
+  margin-top: 0.4rem;
+  font-size: 0.82rem;
+  background: var(--paper);
+  align-self: flex-start;
+  padding: 0.1rem 0.4rem;
+  color: var(--ink-soft);
+}
+
+.flag {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1rem 1.1rem 1.1rem;
+  flex: 1;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 720;
+  font-variation-settings: "wdth" 110;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.summary {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.meta {
+  margin: auto 0 0;
+  padding-top: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+
+  span + span {
+    position: relative;
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: -0.55rem;
+      top: 50%;
+      width: 1px;
+      height: 0.8em;
+      transform: translateY(-50%);
+      background: var(--grid-strong);
+    }
+  }
+}
+
+.domain {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink);
+}
+
+.large {
+  .title {
+    font-size: 1.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card:hover,
+  .card:focus-within {
+    transform: none;
+  }
+}

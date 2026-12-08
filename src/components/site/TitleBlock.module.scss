@@ -1,0 +1,94 @@
+.block {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr 1.5fr;
+  margin-top: clamp(3rem, 8vw, 6rem);
+  border-top: 1.5px solid var(--ink);
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.85rem 1rem 1rem;
+  border-left: 1px solid var(--ink);
+  min-width: 0;
+
+  &:first-child {
+    border-left: 0;
+    padding-left: var(--gutter);
+  }
+}
+
+.label {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+
+.value {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.note {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.email {
+  font-size: 0.8rem;
+  color: var(--line);
+  overflow-wrap: anywhere;
+}
+
+.icons {
+  display: flex;
+  gap: 0.9rem;
+  margin-top: 0.35rem;
+
+  a {
+    color: var(--ink-soft);
+    display: inline-flex;
+    padding: 2px;
+
+    &:hover {
+      color: var(--line);
+    }
+  }
+}
+
+@media (max-width: 960px) {
+  .block {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cell {
+    border-top: 1px solid var(--ink);
+  }
+
+  .motto,
+  .links {
+    grid-column: 1 / -1;
+    border-left: 0;
+    padding-left: var(--gutter);
+  }
+
+  .motto {
+    border-top: 0;
+  }
+
+  .motto + .cell {
+    border-left: 0;
+    padding-left: var(--gutter);
+  }
+}
+
+@media (max-width: 560px) {
+  .block {
+    grid-template-columns: 1fr;
+  }
+
+  .cell {
+    border-left: 0;
+    padding-left: var(--gutter);
+  }
+}

@@ -2,177 +2,193 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ✅ Theme tokens */
+/* =====================================================================
+   AWC — drawing sheet theme
+   Light: drafting film with graphite ink and blue-line markup.
+   Dark:  a blueprint (cyanotype) of the same drawing.
+   The admin dashboard and /login define their own tokens and are not
+   affected by anything below except the body reset.
+   ===================================================================== */
+
 :root {
-  /* Base surfaces */
-  --background-light: #bcc8c8;
-  --foreground-light: #333333;
+  --paper: #eef1ee;
+  --paper-raised: #f7f9f7;
+  --ink: #1b2125;
+  --ink-soft: #4f5a60;
+  --grid: #d9e0dc;
+  --grid-strong: #b9c4bf;
+  --line: #1f4fd8; /* blue-line markup: links, live linework, focus */
+  --line-soft: rgba(31, 79, 216, 0.12);
+  --ok: #217a4b;
+  --warn: #a5620c;
+  --down: #b3261e;
 
-  --background-dark: #1e1e1e;
-  --foreground-dark: #bcc8c8;
+  --font-sans: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  /* Active theme */
-  --background: var(--background-light);
-  --foreground: var(--foreground-light);
+  --measure: 66ch;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --page: 1180px;
 
-  /* Optional */
-  --hover-color: #2563eb;
+  /* kept for older components that still read them */
+  --background: var(--paper);
+  --foreground: var(--ink);
 
-  /* =========================
-     Icon colors (LIGHT mode)
-     Muted + premium on pale bg
-     ========================= */
-  --icon-instagram: #c13584; /* muted magenta */
-  --icon-linkedin: #2563eb;  /* softer blue */
-  --icon-github: #374151;    /* slate-700 */
-  --icon-tiktok: #0f172a;    /* slate-900 */
-
-  /* Useful extras (if you want them later) */
-  --icon-email: #3b82f6;
-  --icon-phone: #16a34a;
+  color-scheme: light;
 }
 
-/* ✅ Dark mode overrides */
 .dark-mode {
-  --background: var(--background-dark);
-  --foreground: var(--foreground-dark);
-
-  /* =========================
-     Icon colors (DARK mode)
-     Brighter + higher contrast
-     ========================= */
-  --icon-instagram: #ff5fa2;
-  --icon-linkedin: #5aa2ff;
-  --icon-github: #e5e7eb;
-  --icon-tiktok: #e5e7eb;
-
-  --icon-email: #7dd3fc;
-  --icon-phone: #22c55e;
+  --paper: #0f2440;
+  --paper-raised: #132c4d;
+  --ink: #e4edf6;
+  --ink-soft: #9fb3c8;
+  --grid: #1a3657;
+  --grid-strong: #2a4b72;
+  --line: #8cc0ff;
+  --line-soft: rgba(140, 192, 255, 0.14);
+  --ok: #6fd69d;
+  --warn: #f2b35e;
+  --down: #ff8a80;
+  color-scheme: dark;
 }
 
-/* ✅ Dark Mode Variables */
-@media (prefers-color-scheme: dark) {
-  :root:not(.manual-mode) {
-    --background: var(--background-dark);
-    --foreground: var(--foreground-dark);
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  font-variation-settings: "wdth" 100;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* the drafting grid lives on the public site shell only */
+.sheet-bg {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--line);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: var(--line);
+  color: var(--paper);
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+}
+
+/* Shared buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0 1.25rem;
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.975rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    background: var(--line);
+    border-color: var(--line);
+    color: #fff;
+  }
+
+  &.ghost {
+    background: transparent;
+    color: var(--ink);
+
+    &:hover {
+      color: var(--line);
+      border-color: var(--line);
+      background: transparent;
+    }
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: progress;
   }
 }
 
+/* Live status dot */
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--grid-strong);
+  flex: none;
 
-/* ✅ Ensure Body Theme */
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-  transition: background 0.3s ease, color 0.3s ease;
+  &.up {
+    background: var(--ok);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent);
+  }
+  &.slow {
+    background: var(--warn);
+  }
+  &.down {
+    background: var(--down);
+  }
 }
 
-/* ✅ Page Layout */
-.layout {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  overflow-y: auto;
-}
-
-/* ✅ 🟥 Banner Section (Top) */
-/* ✅ Banner Section */
-.banner {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100px; /* ✅ Increase height */
-  padding: 20px 0; /* ✅ Ensure spacing inside */
-  text-align: center;
-  font-size: 2rem;
-  font-weight: bold;
-  background: var(--background); /* ✅ Matches theme */
-}
-
-/* ✅ 🟦 Sidebar + 🟩 Main Content Container */
-.mainContainer {
-  display: flex;
-  flex: 1;
-}
-
-/* ✅ 🟦 Navbar Section (Left Sidebar) */
-.navbar {
-  flex: 0 0 250px; /* ✅ Fixed Sidebar Width */
-  background: blue; /* 🟦 Color for Visual Debugging */
-  color: white;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-weight: bold;
-}
-
-/* ✅ Main Content Section (🟩) */
-.mainContent {
-  flex: 1;
-  display: flex;
-  justify-content: center; /* ✅ Centers Horizontally */
-  align-items: center; /* ✅ Centers Vertically */
-  min-height: calc(100vh - 80px); /* ✅ Subtracts the banner height */
-}
-
-/* ✅ Inner Content Wrapper */
-.contentWrapper {
-  display: flex;
-  flex-direction: column;
-  justify-content: center; /* ✅ Centers Vertically */
-  align-items: center; /* ✅ Centers Horizontally */
-  text-align: center;
-  max-width: 500px; /* ✅ Adjust width for readability */
-  padding: 20px;
-  border-radius: 10px; /* ✅ Optional: Rounded corners */
-}
-
-.homeContent {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%); /* ✅ Shifts exactly to the center */
-  text-align: center;
-  z-index: 10; /* ✅ Ensures it's above other elements */
-}
-
-.homeTitle {
-  font-size: 2rem;
-  font-weight: bold;
-  color: var(--foreground);
-}
-
-/* ✅ Guide Lines for X and Y Axis */
-.debugOverlay::before,
-.debugOverlay::after {
-  content: "";
-  position: absolute;
-  background: rgba(255, 0, 0, 0.5); /* 🔴 Semi-transparent Red */
-  z-index: 9999; /* ✅ Ensures it's always on top */
-}
-
-/* ✅ Horizontal Line (X-Axis) */
-.debugOverlay::before {
-  width: 100%;
-  height: 2px;
-  top: 50%;
-  left: 0;
-  transform: translateY(-50%);
-}
-
-/* ✅ Vertical Line (Y-Axis) */
-.debugOverlay::after {
-  width: 2px;
-  height: 100%;
-  left: 50%;
-  top: 0;
-  transform: translateX(-50%);
-}
-
-.githubIcon {
-  color: #171515;
-
-  .dark-mode & {
-    color: white;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 }
