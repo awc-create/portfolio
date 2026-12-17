@@ -1,3 +1,4 @@
+// src/lib/auth-options.ts
 import { prisma } from '@/lib/prisma'
 import bcrypt from 'bcryptjs'
 import type { DefaultSession, NextAuthOptions } from 'next-auth'

@@ -80,7 +80,7 @@ export const learning = [
 ];
 
 export const socials = {
-  email: "adaptiveworkflowconsultancy@gmail.com",
+  email: "hello@adaptiveworks.net",
   linkedin: "https://www.linkedin.com/in/adnan-said-fullstack-eng",
   github: "https://github.com/awc-create",
   instagram: "https://www.instagram.com/awc_adaptiveworks/",
